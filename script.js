@@ -1,8 +1,11 @@
 // ETAPA 1
-console.log("%cEtapa 1 · El semáforo con setTimeout", "font-weight: bold; color: green; font-size: 15px;");
+console.log(
+  "%cEtapa 1 · El semáforo con setTimeout",
+  "font-weight: bold; color: green; font-size: 15px;",
+);
 console.log("");
 
-const colores = ['rojo', 'amarillo', 'verde'];
+const colores = ["rojo", "amarillo", "verde"];
 
 function cambiarSemaforo(colores, callback) {
   setTimeout(() => {
@@ -14,7 +17,7 @@ function cambiarSemaforo(colores, callback) {
       setTimeout(() => {
         console.log(colores[2]); // verde
 
-        if (typeof callback === 'function') {
+        if (typeof callback === "function") {
           callback();
         }
       }, 1000);
@@ -23,13 +26,13 @@ function cambiarSemaforo(colores, callback) {
 }
 
 // ETAPA 2: funciones
-  function prepararPlato(nombre, callback) {
+function prepararPlato(nombre, callback) {
   console.log(`Preparando ${nombre}...`);
 
   setTimeout(() => {
     console.log(`✅ ${nombre} listo`);
 
-    if (typeof callback === 'function') {
+    if (typeof callback === "function") {
       callback(nombre);
     }
   }, 1000);
@@ -41,7 +44,7 @@ function servirPedido(plato, callback) {
   setTimeout(() => {
     console.log(`🍽️ ${plato} servido`);
 
-    if (typeof callback === 'function') {
+    if (typeof callback === "function") {
       callback(plato);
     }
   }, 1000); //original 500
@@ -53,24 +56,106 @@ function cobrarPedido(plato, callback) {
   setTimeout(() => {
     console.log(`💰 ${plato} cobrado`);
 
-    if (typeof callback === 'function') {
+    if (typeof callback === "function") {
       callback(plato);
     }
   }, 1000); //original 500
 }
 
-// AQUÍ encadenamos: primero semáforo, luego cocina
+// ETAPA 3: funciones
+
+function autenticar(usuario, contrasena) {
+  return new Promise((resolve, reject) => {
+    console.log("🔐 Verificando credenciales...");
+
+    setTimeout(() => {
+      const usuarioValido = usuario === "admin";
+      const contrasenaValida = contrasena === "1234";
+
+      if (usuarioValido && contrasenaValida) {
+        console.log("✅ Credenciales correctas");
+
+        resolve({
+          id: 1,
+          username: "admin",
+          rol: "ADMIN",
+        });
+      } else {
+        reject(
+          new Error("Credenciales inválidas: usuario o contraseña incorrectos"),
+        );
+      }
+    }, 500);
+  });
+}
+
+function cargarPerfil(userId) {
+  return new Promise((resolve) => {
+    console.log("📂 Cargando perfil...");
+
+    setTimeout(() => {
+      const perfil = {
+        id: userId,
+        nombre: "Admin Principal",
+        email: "admin@example.com",
+        rol: "ADMIN",
+      };
+
+      resolve(perfil);
+    }, 400);
+  });
+}
+
+// AQUÍ encadenamos: primero semáforo, luego cocina, luego login
 cambiarSemaforo(colores, () => {
-  console.log('Ciclo completo');
+  console.log("Ciclo completo");
   console.log("");
 
-  console.log("%cEtapa 2 · Cola de pedidos de cocina", "font-weight: bold; color: green; font-size: 15px;");
+  console.log(
+    "%cEtapa 2 · Cola de pedidos de cocina",
+    "font-weight: bold; color: green; font-size: 15px;",
+  );
   console.log("");
 
-  prepararPlato('pizza', (platoPreparado) => {
+  prepararPlato("pizza", (platoPreparado) => {
     servirPedido(platoPreparado, (platoServido) => {
       cobrarPedido(platoServido, (platoCobrado) => {
         console.log(`✅ Flujo completo para ${platoCobrado}`);
+        console.log("");
+
+        console.log("%cEtapa 3 · Login con Promises", "font-weight: bold; color: green; font-size: 15px;");
+        console.log("");
+
+        // Prueba 1: credenciales válidas
+        autenticar("admin", "1234")
+          .then((usuario) => {
+            // IMPORTANTE: retornar la Promesa de cargarPerfil
+            return cargarPerfil(usuario.id);
+          })
+          .then((perfil) => {
+            console.log("👤 Perfil cargado:");
+            console.log(perfil);
+
+              // aqui va ejercicio 4
+          })
+          .catch((error) => {
+            console.log("❌ Error en login:", error.message);
+          });
+
+        // Prueba 2: credenciales inválidas
+        autenticar("admin", "wrongpass")
+          .then((usuario) => {
+            return cargarPerfil(usuario.id);
+          })
+          .then((perfil) => {
+            console.log(
+              "👤 Perfil cargado (no debería llegar aquí con error):",
+            );
+            console.log(perfil);
+          })
+          .catch((error) => {
+            console.log("❌ Error en login (esperado):", error.message);
+          });
       });
     });
   });
