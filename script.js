@@ -230,7 +230,7 @@ function obtenerClimaPromesa(ciudad) {
 }
 
 // Runner de la Etapa 4
-function correrEtapa4() {
+function correrEtapa4(siguienteEtapa) {
   console.log(
     "%cEtapa 4 · Promisify obtenerClima",
     "font-weight: bold; color: green; font-size: 15px;",
@@ -247,9 +247,21 @@ function correrEtapa4() {
     })
     .then((climaValpo) => {
       console.log("🌤 Clima Valparaíso:", climaValpo);
+      console.log("");
+
+      // Cuando termina la secuencia principal, pasamos a la siguiente etapa
+      if (typeof siguienteEtapa === "function") {
+        siguienteEtapa();
+      }
     })
     .catch((error) => {
       console.log("❌ Error al obtener clima:", error.message);
+      console.log("");
+
+      // Incluso si falla, decides si quieres seguir o no con la Etapa 5
+      if (typeof siguienteEtapa === "function") {
+        siguienteEtapa();
+      }
     });
 
   // Camino de error independiente
@@ -266,14 +278,101 @@ function correrEtapa4() {
 }
 
 // =====================================================
-// ORQUESTACIÓN GENERAL: ejecutar etapa 1 → 2 → 3 → 4
+// ETAPA 5 · Cargando un dashboard: combinadores de Promesas
+// =====================================================
+
+function correrEtapa5() {
+
+  function getUsuarios() {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(['Ana', 'Luis', 'Carla']);
+      }, 800);
+    });
+  }
+
+  function getProductos() {
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(['Teclado', 'Mouse', 'Monitor']);
+      }, 600);
+    });
+  }
+
+  function getVentas() {
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        const fallo = Math.random() < 0.3; // 30% de probabilidad de error
+
+        if (fallo) {
+          reject(new Error('Error al obtener ventas'));
+        } else {
+          resolve([100, 250, 75]);
+        }
+      }, 700);
+    });
+  }
+
+  console.log(
+    "%cEtapa 5 · Combinadores de Promesas",
+    "font-weight: bold; color: green; font-size: 15px;"
+  );
+  console.log("");
+
+  // Promise.all: espera las 3 o falla si UNA falla
+  Promise.all([getUsuarios(), getProductos(), getVentas()])
+    .then(([usuarios, productos, ventas]) => {
+      console.log("✅ Promise.all resolvió todo:");
+      console.log("Usuarios:", usuarios);
+      console.log("Productos:", productos);
+      console.log("Ventas:", ventas);
+    })
+    .catch((error) => {
+      console.log("❌ Promise.all falló por una de las Promesas:", error.message);
+    });
+
+  // Promise.race: solo le importa la primera en terminar
+  Promise.race([getUsuarios(), getProductos(), getVentas()])
+    .then((resultado) => {
+      console.log("🏁 Promise.race: primera Promesa resuelta:", resultado);
+    })
+    .catch((error) => {
+      console.log("🏁 Promise.race: primera Promesa rechazada:", error.message);
+    });
+
+  // Promise.allSettled: nunca falla globalmente
+  Promise.allSettled([getUsuarios(), getProductos(), getVentas()])
+    .then((resultados) => {
+      console.log("📊 Promise.allSettled resultados:");
+
+      resultados.forEach((resultado, index) => {
+        const nombre =
+          index === 0 ? "getUsuarios"
+          : index === 1 ? "getProductos"
+          : "getVentas";
+
+        if (resultado.status === "fulfilled") {
+          console.log(`✔️ ${nombre} fulfilled:`, resultado.value);
+        } else {
+          console.log(`✖️ ${nombre} rejected:`, resultado.reason.message);
+        }
+      });
+    });
+}
+
+
+
+// =====================================================
+// ORQUESTACIÓN GENERAL: ejecutar etapa 1 → 2 → 3 → 4 → 5
 // =====================================================
 
 // Inicia toda la cascada
 correrEtapa1(() => {
   correrEtapa2(() => {
     correrEtapa3(() => {
-      correrEtapa4();
+      correrEtapa4(() => {
+        correrEtapa5();
+      });
     });
   });
 });
