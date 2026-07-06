@@ -106,6 +106,30 @@ function cargarPerfil(userId) {
   });
 }
 
+// ETAPA 4: funciones
+
+function obtenerClima(ciudad, callback) {
+  setTimeout(() => {
+    if (ciudad === "Santiago" || ciudad === "Valparaíso") {
+      callback(null, { ciudad, temperatura: 18 });
+    } else {
+      callback(new Error("Ciudad no encontrada: " + ciudad));
+    }
+  }, 400);
+}
+
+function obtenerClimaPromesa(ciudad) {
+  return new Promise((resolve, reject) => {
+    obtenerClima(ciudad, (error, dato) => {
+      if (error) {
+        reject(error);
+      } else {
+        resolve(dato);
+      }
+    });
+  });
+}
+
 // AQUÍ encadenamos: primero semáforo, luego cocina, luego login
 cambiarSemaforo(colores, () => {
   console.log("Ciclo completo");
@@ -123,7 +147,10 @@ cambiarSemaforo(colores, () => {
         console.log(`✅ Flujo completo para ${platoCobrado}`);
         console.log("");
 
-        console.log("%cEtapa 3 · Login con Promises", "font-weight: bold; color: green; font-size: 15px;");
+        console.log(
+          "%cEtapa 3 · Login con Promises",
+          "font-weight: bold; color: green; font-size: 15px;",
+        );
         console.log("");
 
         // Prueba 1: credenciales válidas
@@ -136,7 +163,39 @@ cambiarSemaforo(colores, () => {
             console.log("👤 Perfil cargado:");
             console.log(perfil);
 
-              // aqui va ejercicio 4
+            // Ejercicio 4
+            console.log(
+              "%cEtapa 4 · Promisify obtenerClima",
+              "font-weight: bold; color: green; font-size: 15px;",
+            );
+            console.log("");
+
+            // Secuencia: primero Santiago, luego Valparaíso
+            obtenerClimaPromesa("Santiago")
+              .then((climaSantiago) => {
+                console.log("🌤 Clima Santiago:", climaSantiago);
+
+                // IMPORTANTE: retornar la Promesa de la segunda ciudad
+                return obtenerClimaPromesa("Valparaíso");
+              })
+              .then((climaValpo) => {
+                console.log("🌤 Clima Valparaíso:", climaValpo);
+              })
+              .catch((error) => {
+                console.log("❌ Error al obtener clima:", error.message);
+              });
+            
+            // Camino error
+            obtenerClimaPromesa("TierraMedia")
+              .then((clima) => {
+                console.log("Esto no debería ejecutarse si hay error:", clima);
+              })
+              .catch((error) => {
+                console.log(
+                  "❌ Error esperado (ciudad inválida):",
+                  error.message,
+                );
+              });
           })
           .catch((error) => {
             console.log("❌ Error en login:", error.message);
