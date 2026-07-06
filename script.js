@@ -192,9 +192,7 @@ function correrEtapa3(siguienteEtapa) {
       return cargarPerfil(usuario.id);
     })
     .then((perfil) => {
-      console.log(
-        "👤 Perfil cargado (no debería llegar aquí con error):",
-      );
+      console.log("👤 Perfil cargado (no debería llegar aquí con error):");
       console.log(perfil);
     })
     .catch((error) => {
@@ -270,10 +268,7 @@ function correrEtapa4(siguienteEtapa) {
       console.log("Esto no debería ejecutarse si hay error:", clima);
     })
     .catch((error) => {
-      console.log(
-        "❌ Error esperado (ciudad inválida):",
-        error.message,
-      );
+      console.log("❌ Error esperado (ciudad inválida):", error.message);
     });
 }
 
@@ -281,8 +276,7 @@ function correrEtapa4(siguienteEtapa) {
 // ETAPA 5 · Cargando un dashboard: combinadores de Promesas
 // =====================================================
 
-function correrEtapa5() {
-
+function correrEtapa5(siguienteEtapa) {
   function getUsuarios() {
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -315,12 +309,11 @@ function correrEtapa5() {
 
   console.log(
     "%cEtapa 5 · Combinadores de Promesas",
-    "font-weight: bold; color: green; font-size: 15px;"
+    "font-weight: bold; color: green; font-size: 15px;",
   );
   console.log("");
 
-  // Promise.all: espera las 3 o falla si UNA falla
-  Promise.all([getUsuarios(), getProductos(), getVentas()])
+  const pAll = Promise.all([getUsuarios(), getProductos(), getVentas()])
     .then(([usuarios, productos, ventas]) => {
       console.log("✅ Promise.all resolvió todo:");
       console.log("Usuarios:", usuarios);
@@ -328,11 +321,13 @@ function correrEtapa5() {
       console.log("Ventas:", ventas);
     })
     .catch((error) => {
-      console.log("❌ Promise.all falló por una de las Promesas:", error.message);
+      console.log(
+        "❌ Promise.all falló por una de las Promesas:",
+        error.message,
+      );
     });
 
-  // Promise.race: solo le importa la primera en terminar
-  Promise.race([getUsuarios(), getProductos(), getVentas()])
+  const pRace = Promise.race([getUsuarios(), getProductos(), getVentas()])
     .then((resultado) => {
       console.log("🏁 Promise.race: primera Promesa resuelta:", resultado);
     })
@@ -340,38 +335,49 @@ function correrEtapa5() {
       console.log("🏁 Promise.race: primera Promesa rechazada:", error.message);
     });
 
-  // Promise.allSettled: nunca falla globalmente
-  Promise.allSettled([getUsuarios(), getProductos(), getVentas()])
-    .then((resultados) => {
-      console.log("📊 Promise.allSettled resultados:");
+  const pAllSettled = Promise.allSettled([
+    getUsuarios(),
+    getProductos(),
+    getVentas(),
+  ]).then((resultados) => {
+    console.log("📊 Promise.allSettled resultados:");
 
-      resultados.forEach((resultado, index) => {
-        const nombre =
-          index === 0 ? "getUsuarios"
-          : index === 1 ? "getProductos"
-          : "getVentas";
+    resultados.forEach((resultado, index) => {
+      const nombre =
+        index === 0
+          ? "getUsuarios"
+          : index === 1
+            ? "getProductos"
+            : "getVentas";
 
-        if (resultado.status === "fulfilled") {
-          console.log(`✔️ ${nombre} fulfilled:`, resultado.value);
-        } else {
-          console.log(`✖️ ${nombre} rejected:`, resultado.reason.message);
-        }
-      });
+      if (resultado.status === "fulfilled") {
+        console.log(`✔️ ${nombre} fulfilled:`, resultado.value);
+      } else {
+        console.log(`✖️ ${nombre} rejected:`, resultado.reason.message);
+      }
     });
+  });
+
+  // Esperar a que terminen las tres pruebas antes de correr el seguimiento
+  Promise.allSettled([pAll, pRace, pAllSettled]).then(() => {
+    console.log("");
+    if (typeof siguienteEtapa === "function") {
+      siguienteEtapa();
+    }
+  });
 }
 
-
-
 // =====================================================
-// ORQUESTACIÓN GENERAL: ejecutar etapa 1 → 2 → 3 → 4 → 5
+// ORQUESTACIÓN GENERAL: ejecutar etapa 1 → 2 → 3 → 4 → 5 → Proyecto final
 // =====================================================
 
-// Inicia toda la cascada
 correrEtapa1(() => {
   correrEtapa2(() => {
     correrEtapa3(() => {
       correrEtapa4(() => {
-        correrEtapa5();
+        correrEtapa5(() => {
+          correrSeguimientoPedidos();
+        });
       });
     });
   });
