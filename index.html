@@ -1,62 +1,75 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Módulo 5 · Callbacks y Promesas</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Callbacks y Promesas 📲</title>
 
+  <!-- Bootstrap CSS -->
   <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
     rel="stylesheet"
-    crossorigin="anonymous"
-  />
+  >
 
   <style>
     body {
-      background: #f8f9fa;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #111827, #1f2937);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    .arcade-box {
+      text-align: center;
+      padding: 40px;
+      border-radius: 20px;
+      background-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+    }
+
+    .blink-warning {
+      font-size: 2rem;
+      font-weight: bold;
+      padding: 18px 30px;
+      border-radius: 14px;
+      animation: parpadear 1s infinite;
+      box-shadow: 0 0 20px rgba(255, 193, 7, 0.6);
+    }
+
+    @keyframes parpadear {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.35;
+        transform: scale(1.03);
+      }
+    }
+
+    .subtitle {
+      color: #f8f9fa;
+      margin-top: 20px;
+      font-size: 1.1rem;
     }
   </style>
 </head>
 <body>
-  <header class="bg-dark text-white py-4 border-bottom border-secondary">
-    <div class="container">
-      <h1 class="h3 mb-1">Módulo 5 · JavaScript Asíncrono</h1>
-      <p class="mb-0 text-white-50">Lección 4 · Callbacks y Promesas</p>
+  <div class="arcade-box">
+    <h1 class="text-warning fw-bold mb-4">Callbacks y Promesas 📲</h1>
+
+    <div class="btn btn-warning blink-warning">
+      Debes abrir la consola para ver los resultados
     </div>
-  </header>
 
-  <main class="container py-5">
-    <section class="row justify-content-center">
-      <div class="col-12 col-lg-8">
-        <div class="card shadow-sm border-0">
-          <div class="card-body p-4 p-md-5">
-            <h2 class="h4 mb-3">Ejercicios de la lección</h2>
-            <p class="text-muted mb-4">
-              Aquí podrás probar los ejercicios de asincronía en JavaScript usando callbacks y promesas.
-            </p>
-
-            <div class="alert alert-info mb-4" role="alert">
-              Abre la consola con F12 para ejecutar y revisar los ejercicios.
-            </div>
-
-            <div class="d-grid gap-3">
-              <a href="#ejercicio1" class="btn btn-primary">Ir al Ejercicio 1</a>
-              <a href="#ejercicio2" class="btn btn-outline-secondary">Ir al Ejercicio 2</a>
-              <a href="#ejercicio3" class="btn btn-outline-secondary">Ir al Ejercicio 3</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="ejercicio1" class="mt-5">
-      <h2 class="h5">Espacio para el ejercicio</h2>
-      <p class="text-muted mb-0">
-        Cuando me compartas el Ejercicio 1, lo armamos aquí dentro o en <code>seguimiento.js</code>.
-      </p>
-    </section>
-  </main>
-
+    <p class="subtitle">
+      Presiona <strong>F12</strong> y entra en <strong>Console</strong>
+    </p>
+  </div>
   <script
     src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
     crossorigin="anonymous"
